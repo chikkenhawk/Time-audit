@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time & Energy Audit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .quick-log {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .quick-log h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .value-buttons .btn-option.selected {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        .energy-buttons .btn-option.selected.red {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+
+        .energy-buttons .btn-option.selected.yellow {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: white;
+        }
+
+        .energy-buttons .btn-option.selected.green {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .entry {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .entry-task {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .entry-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .entry-details {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .badge.value {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.energy-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.energy-yellow {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.energy-green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .export-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .insights {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .insights h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .insights ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .insights li {
+            color: #78350f;
+            margin-bottom: 8px;
+            font-size: 14px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .insights li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏱️ Time & Energy Audit</h1>
+            <p>Track your activities for 2 weeks and unlock insights</p>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('log')">Quick Log</button>
+                <button class="tab" onclick="switchTab('history')">History</button>
+                <button class="tab" onclick="switchTab('insights')">Insights</button>
+            </div>
+
+            <!-- Log Tab -->
+            <div id="log-tab" class="tab-content active">
+                <div class="quick-log">
+                    <h2>Log Activity</h2>
+                    <form id="activityForm">
+                        <div class="form-group">
+                            <label>What are you doing?</label>
+                            <input type="text" id="taskName" placeholder="e.g., Email responses, Team meeting" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Minutes spent (30-90 min blocks recommended)</label>
+                            <input type="number" id="duration" placeholder="30" min="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Value (hourly rate equivalent)</label>
+                            <div class="button-group value-buttons">
+                                <button type="button" class="btn-option" data-value="$" onclick="selectValue('$')">$<br><small>~$10/hr</small></button>
+                                <button type="button" class="btn-option" data-value="$$" onclick="selectValue('$$')">$$<br><small>~$50/hr</small></button>
+                                <button type="button" class="btn-option" data-value="$$$" onclick="selectValue('$$$')">$$$<br><small>~$200/hr</small></button>
+                                <button type="button" class="btn-option" data-value="$$$$" onclick="selectValue('$$$$')">$$$$<br><small>$500+/hr</small></button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Energy Level</label>
+                            <div class="button-group energy-buttons">
+                                <button type="button" class="btn-option" data-energy="red" onclick="selectEnergy('red')">🔴 Red<br><small>Draining</small></button>
+                                <button type="button" class="btn-option" data-energy="yellow" onclick="selectEnergy('yellow')">🟡 Yellow<br><small>Neutral</small></button>
+                                <button type="button" class="btn-option" data-energy="green" onclick="selectEnergy('green')">🟢 Green<br><small>Energizing</small></button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Notes (optional)</label>
+                            <textarea id="notes" placeholder="Any additional context..."></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-btn">✅ Log Activity</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="history-tab" class="tab-content">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalEntries">0</div>
+                        <div class="stat-label">Activities Logged</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalHours">0h</div>
+                        <div class="stat-label">Total Time</div>
+                    </div>
+                </div>
+                <div id="entriesList"></div>
+                <button class="export-btn" onclick="exportData()">📥 Export to CSV</button>
+            </div>
+
+            <!-- Insights Tab -->
+            <div id="insights-tab" class="tab-content">
+                <div id="insightsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedValue = null;
+        let selectedEnergy = null;
+        let entries = [];
+
+        // Load data from persistent storage
+        async function loadEntries() {
+            try {
+                const result = await window.storage.get('time-audit-entries');
+                if (result && result.value) {
+                    entries = JSON.parse(result.value);
+                    updateUI();
+                }
+            } catch (error) {
+                console.log('No existing entries found, starting fresh');
+                entries = [];
+            }
+        }
+
+        // Save data to persistent storage
+        async function saveEntries() {
+            try {
+                await window.storage.set('time-audit-entries', JSON.stringify(entries));
+            } catch (error) {
+                console.error('Error saving entries:', error);
+                alert('Failed to save data. Please try again.');
+            }
+        }
+
+        function selectValue(value) {
+            selectedValue = value;
+            document.querySelectorAll('.value-buttons .btn-option').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector(`.value-buttons [data-value="${value}"]`).classList.add('selected');
+        }
+
+        function selectEnergy(energy) {
+            selectedEnergy = energy;
+            document.querySelectorAll('.energy-buttons .btn-option').forEach(btn => {
+                btn.classList.remove('selected', 'red', 'yellow', 'green');
+            });
+            const btn = document.querySelector(`.energy-buttons [data-energy="${energy}"]`);
+            btn.classList.add('selected', energy);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            if (tab === 'history') {
+                displayEntries();
+            } else if (tab === 'insights') {
+                displayInsights();
+            }
+        }
+
+        document.getElementById('activityForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!selectedValue || !selectedEnergy) {
+                alert('Please select both Value and Energy level');
+                return;
+            }
+
+            const entry = {
+                id: Date.now(),
+                task: document.getElementById('taskName').value,
+                duration: parseInt(document.getElementById('duration').value),
+                value: selectedValue,
+                energy: selectedEnergy,
+                notes: document.getElementById('notes').value,
+                timestamp: new Date().toISOString()
+            };
+
+            entries.push(entry);
+            await saveEntries();
+            
+            // Reset form
+            document.getElementById('activityForm').reset();
+            selectedValue = null;
+            selectedEnergy = null;
+            document.querySelectorAll('.btn-option').forEach(btn => {
+                btn.classList.remove('selected', 'red', 'yellow', 'green');
+            });
+
+            alert('✅ Activity logged successfully!');
+            updateUI();
+        });
+
+        function displayEntries() {
+            const list = document.getElementById('entriesList');
+            
+            if (entries.length === 0) {
+                list.innerHTML = '<div class="empty-state">No activities logged yet. Start tracking!</div>';
+                return;
+            }
+
+            const sorted = [...entries].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            list.innerHTML = sorted.map(entry => {
+                const date = new Date(entry.timestamp);
+                return `
+                    <div class="entry">
+                        <div class="entry-header">
+                            <div class="entry-task">${entry.task}</div>
+                            <div class="entry-time">${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                        </div>
+                        <div class="entry-details">
+                            <span class="badge value">${entry.value}</span>
+                            <span class="badge energy-${entry.energy}">${entry.energy.toUpperCase()}</span>
+                            <span>${entry.duration} min</span>
+                            <button class="delete-btn" onclick="deleteEntry(${entry.id})">Delete</button>
+                        </div>
+                        ${entry.notes ? `<div class="entry-details" style="margin-top: 8px;">${entry.notes}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function deleteEntry(id) {
+            if (confirm('Delete this entry?')) {
+                entries = entries.filter(e => e.id !== id);
+                await saveEntries();
+                displayEntries();
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            const totalMinutes = entries.reduce((sum, e) => sum + e.duration, 0);
+            document.getElementById('totalEntries').textContent = entries.length;
+            document.getElementById('totalHours').textContent = `${(totalMinutes / 60).toFixed(1)}h`;
+        }
+
+        function displayInsights() {
+            const content = document.getElementById('insightsContent');
+            
+            if (entries.length < 5) {
+                content.innerHTML = '<div class="empty-state">Log at least 5 activities to see insights</div>';
+                return;
+            }
+
+            const totalMinutes = entries.reduce((sum, e) => sum + e.duration, 0);
+            const totalDays = Math.max(1, Math.ceil((Date.now() - new Date(entries[0].timestamp)) / (1000 * 60 * 60 * 24)));
+            
+            // Value analysis
+            const valueCounts = { '$': 0, '$$': 0, '$$$': 0, '$$$$': 0 };
+            const valueMinutes = { '$': 0, '$$': 0, '$$$': 0, '$$$$': 0 };
+            entries.forEach(e => {
+                valueCounts[e.value]++;
+                valueMinutes[e.value] += e.duration;
+            });
+
+            // Energy analysis
+            const energyCounts = { red: 0, yellow: 0, green: 0 };
+            const energyMinutes = { red: 0, yellow: 0, green: 0 };
+            entries.forEach(e => {
+                energyCounts[e.energy]++;
+                energyMinutes[e.energy] += e.duration;
+            });
+
+            const lowValuePercent = ((valueMinutes['$'] + valueMinutes['$$']) / totalMinutes * 100).toFixed(0);
+            const drainingPercent = (energyMinutes['red'] / totalMinutes * 100).toFixed(0);
+            
+            let insights = [];
+            
+            if (lowValuePercent > 40) {
+                insights.push(`${lowValuePercent}% of your time is spent on low-value tasks ($ and $$). Consider delegating these.`);
+            }
+            
+            if (drainingPercent > 30) {
+                insights.push(`${drainingPercent}% of your time is energy-draining (red). These tasks need immediate attention.`);
+            }
+            
+            if (valueMinutes['$$$$'] < totalMinutes * 0.2) {
+                insights.push(`Only ${(valueMinutes['$$$$'] / totalMinutes * 100).toFixed(0)}% of time on highest-value work ($$$$). Aim for 30-50%.`);
+            }
+
+            const avgPerDay = (totalMinutes / totalDays / 60).toFixed(1);
+            insights.push(`Tracking ${avgPerDay} hours per day. ${totalDays < 14 ? `Keep going - you're ${totalDays} days into your 2-week audit!` : 'You\'ve completed 2 weeks - ready to review!'}`);
+
+            // Top time drains
+            const taskTotals = {};
+            entries.forEach(e => {
+                if (!taskTotals[e.task]) taskTotals[e.task] = 0;
+                taskTotals[e.task] += e.duration;
+            });
+            const topTasks = Object.entries(taskTotals)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+
+            content.innerHTML = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value">${lowValuePercent}%</div>
+                        <div class="stat-label">Low Value Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${drainingPercent}%</div>
+                        <div class="stat-label">Draining Tasks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${(valueMinutes['$$$$'] / totalMinutes * 100).toFixed(0)}%</div>
+                        <div class="stat-label">High Value Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${totalDays}</div>
+                        <div class="stat-label">Days Tracked</div>
+                    </div>
+                </div>
+
+                <div class="insights">
+                    <h3>📊 Key Insights</h3>
+                    <ul>
+                        ${insights.map(i => `<li>${i}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="insights" style="background: #dbeafe; border-color: #3b82f6; margin-top: 15px;">
+                    <h3 style="color: #1e40af;">⏰ Top Time Investments</h3>
+                    <ul>
+                        ${topTasks.map((t, i) => `<li style="color: #1e3a8a;">#${i+1}: ${t[0]} (${(t[1]/60).toFixed(1)} hours)</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function exportData() {
+            if (entries.length === 0) {
+                alert('No data to export');
+                return;
+            }
+
+            const csv = [
+                ['Date', 'Time', 'Task', 'Duration (min)', 'Value', 'Energy', 'Notes'],
+                ...entries.map(e => {
+                    const date = new Date(e.timestamp);
+                    return [
+                        date.toLocaleDateString(),
+                        date.toLocaleTimeString(),
+                        e.task,
+                        e.duration,
+                        e.value,
+                        e.energy,
+                        e.notes || ''
+                    ];
+                })
+            ].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `time-energy-audit-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        // Initialize
+        loadEntries();
+    </script>
+</body>
+</html>
